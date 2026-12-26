@@ -1,5 +1,25 @@
 {
-  "version": "",
-  "date": "0",
-  "variants": []
+  "version": "PixelOS 20261207-r2 (2026-11-01 patch)",
+  "date": "1796660151",
+  "security_patch": "2026-11-01",
+  "variants": [
+    {
+      "name": "gsi",
+      "size": "1652992944",
+      "url": "https://github.com/Alejandro-Estrada-1/moto-g20-pixelos/releases/download/20261207-r2/PixelOS_java-20261207-r2-system.img.xz",
+      "sha256": "45da920fa74cb11dff40a8a3469d15e2fb1c21dc9181844edb53e99f19334e05"
+    },
+    {
+      "name": "pixelos_gsi",
+      "size": "1652992944",
+      "url": "https://github.com/Alejandro-Estrada-1/moto-g20-pixelos/releases/download/20261207-r2/PixelOS_java-20261207-r2-system.img.xz",
+      "sha256": "45da920fa74cb11dff40a8a3469d15e2fb1c21dc9181844edb53e99f19334e05"
+    },
+    {
+      "name": "generic_system",
+      "size": "1652992944",
+      "url": "https://github.com/Alejandro-Estrada-1/moto-g20-pixelos/releases/download/20261207-r2/PixelOS_java-20261207-r2-system.img.xz",
+      "sha256": "45da920fa74cb11dff40a8a3469d15e2fb1c21dc9181844edb53e99f19334e05"
+    }
+  ]
 }
