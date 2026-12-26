@@ -24,6 +24,6 @@ mkbootimg --kernel "$T/Image" --ramdisk "$T/ramdisk" --dtb "$T/b/dtb" --header_v
     --base 0 --kernel_offset 0x8000 --ramdisk_offset 0x5400000 --second_offset 0 --tags_offset 0x100 --dtb_offset 0x1f00000 \
     --os_version 11.0.0 --os_patch_level 2023-03 \
     --cmdline "console=ttyS1,115200n8 loglevel=7 ignore_loglevel buildvariant=user" -o "$OUT"
-avbtool add_hash_footer --image "$OUT" --partition_name boot --partition_size 67108864 \
+avbtool add_hash_footer --salt "$(printf java-g20 | sha256sum | cut -c1-64)" --image "$OUT" --partition_name boot --partition_size 67108864 \
     --algorithm SHA256_RSA4096 --key "$LLAVE" --rollback_index 1
 sha256sum "$OUT"
