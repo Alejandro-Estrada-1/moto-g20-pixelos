@@ -1,0 +1,63 @@
+name: Vigilar GSI
+# Si Doze-off publica una GSI nueva, prepara la actualizacion y la deja como version
+# preliminar. No la ofrece a los telefonos: eso lo hace "Ofrecer OTA" despues de probarla.
+on:
+  schedule:
+    - cron: "17 13 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+  issues: write
+concurrency: vigilar-gsi
+jobs:
+  revisar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Buscar una GSI nueva
+        id: b
+        run: |
+          set -euo pipefail
+          gh api repos/Doze-off/PixelOS_GSI_treble/releases --jq '
+            [.[] | select(.draft|not) | .published_at as $f | .assets[]
+             | select(.name | test("^PixelOS-17.*arm64-ab.*\\.img\\.xz$")) | {f:$f, n:.name, u:.browser_download_url, d:(.digest // "")}]
+            | sort_by(.f) | last // empty | [.n, .u, .d] | @tsv' > gsi.tsv
+          [ -s gsi.tsv ] || { echo "No hay GSI de Android 17"; exit 0; }
+          IFS=$'\t' read -r nombre url suma < gsi.tsv
+          if [ "$nombre" = "$(cat ota/ultima-gsi.txt)" ]; then echo "Sin novedades: $nombre"; exit 0; fi
+          fecha="$(grep -oE '20[0-9]{6}' <<< "$nombre" | tail -1)"
+          [ -n "$fecha" ] || { echo "Nombre sin fecha: $nombre"; exit 1; }
+          v="$fecha-r1"
+          if gh release view "$v" >/dev/null 2>&1; then echo "Ya existe $v, falta probarla"; exit 0; fi
+          { echo "v=$v"; echo "nombre=$nombre"; echo "url=$url"; echo "suma=${suma#sha256:}"; } >> "$GITHUB_OUTPUT"
+      - name: Preparar
+        if: steps.b.outputs.v
+        env:
+          V: ${{ steps.b.outputs.v }}
+          URL: ${{ steps.b.outputs.url }}
+          SUMA: ${{ steps.b.outputs.suma }}
+        run: |
+          set -euo pipefail
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
+          sudo apt-get update -q && sudo apt-get install -qy android-sdk-libsparse-utils erofs-utils e2fsprogs xz-utils
+          curl -fL --retry 3 -o /tmp/gsi.img.xz "$URL"
+          [ -z "$SUMA" ] || echo "$SUMA  /tmp/gsi.img.xz" | sha256sum -c -
+          ./scripts/construir-ota.sh /tmp/gsi.img.xz "$V" "https://github.com/$GH_REPO/releases/download/$V"
+          cd salida && sha256sum ./*.img.xz ota.json | sed 's# \./# #' > SHA256SUMS
+      - name: Publicar como preliminar y avisar
+        if: steps.b.outputs.v
+        env:
+          V: ${{ steps.b.outputs.v }}
+          NOMBRE: ${{ steps.b.outputs.nombre }}
+        run: |
+          set -euo pipefail
+          parche="$(jq -r .security_patch salida/ota.json)"
+          printf 'Sistema nuevo a partir de `%s`, parche de seguridad **%s**.\n\n**Sin probar en el teléfono.** Usa `boot.img` y `socko.img` de la versión anterior.\n' "$NOMBRE" "$parche" > nota.md
+          gh release create "$V" --prerelease --title "PixelOS 17 para Moto G20, $V (sin probar)" --notes-file nota.md \
+            salida/*.img.xz salida/ota.json salida/SHA256SUMS
+          printf 'Hay una GSI nueva: `%s`, parche **%s**.\n\nQuedó preparada en la versión `%s`. Después de probarla, corre el proceso **Ofrecer OTA** con esa versión.\n' "$NOMBRE" "$parche" "$V" > aviso.md
+          gh issue create --title "Actualización lista para probar: $V (parche $parche)" --body-file aviso.md

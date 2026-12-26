@@ -1,0 +1,54 @@
+
+# java-g20: arreglos del Moto G20 (java) para PixelOS 17 GSI.
+# Sistema base: el shim agrega este texto al final de /system/etc/init/phh-ota.rc.
+# Actualizaciones: construir-ota.sh lo deja dentro de la imagen, porque init no conserva
+# los montajes bajo /system al cambiar de raiz (los confunde con /sys).
+on post-fs
+    mount ext4 /dev/block/by-name/socko${ro.boot.slot_suffix} /mnt/vendor/socko ro noatime nosuid nodev
+    mount ext4 /dev/block/by-name/odmko${ro.boot.slot_suffix} /mnt/vendor/odmko ro noatime nosuid nodev
+    mount none /mnt/vendor/socko/media_codecs_c2.xml /vendor/etc/media_codecs_c2.xml bind
+    exec u:r:phhsu_daemon:s0 root -- /system/bin/mount -o bind /mnt/vendor/socko/libGLES_mali.so /vendor/lib64/egl/libGLES_mali.so
+    exec u:r:phhsu_daemon:s0 root -- /system/bin/mount -o bind /mnt/vendor/socko/android.hardware.audio@6.0-impl.so /vendor/lib/hw/android.hardware.audio@6.0-impl.so
+    setprop ro.system.ota.json_url @OTA_URL@
+
+on post-fs-data
+    exec u:r:phhsu_daemon:s0 root -- /system/bin/sh @SCRIPT@ bluetooth
+    chmod 660 /sys/class/rfkill/rfkill1/state
+    chown bluetooth net_bt_admin /sys/class/rfkill/rfkill1/state
+    chmod 660 /sys/class/rfkill/rfkill1/type
+    chown bluetooth net_bt_admin /sys/class/rfkill/rfkill1/type
+    chmod 660 /sys/class/rfkill/rfkill2/state
+    chown bluetooth net_bt_admin /sys/class/rfkill/rfkill2/state
+    chmod 660 /sys/class/rfkill/rfkill2/type
+    chown bluetooth net_bt_admin /sys/class/rfkill/rfkill2/type
+    exec u:r:phhsu_daemon:s0 root -- /system/bin/chown bluetooth:net_bt_admin /proc/bluetooth/sleep/btwrite
+    exec u:r:phhsu_daemon:s0 root -- /system/bin/chmod 660 /proc/bluetooth/sleep/btwrite
+    setprop debug.stagefright.c2inputsurface 0
+
+on boot
+    setprop debug.stagefright.c2inputsurface 0
+    chmod 660 /sys/class/rfkill/rfkill1/state
+    chown bluetooth net_bt_admin /sys/class/rfkill/rfkill1/state
+    chmod 660 /sys/class/rfkill/rfkill1/type
+    chown bluetooth net_bt_admin /sys/class/rfkill/rfkill1/type
+    exec u:r:phhsu_daemon:s0 root -- /system/bin/chown bluetooth:net_bt_admin /proc/bluetooth/sleep/btwrite
+    exec u:r:phhsu_daemon:s0 root -- /system/bin/chmod 660 /proc/bluetooth/sleep/btwrite
+
+on property:sys.boot_completed=1
+    setprop debug.stagefright.c2inputsurface 0
+    chmod 660 /sys/class/rfkill/rfkill1/state
+    chown bluetooth net_bt_admin /sys/class/rfkill/rfkill1/state
+    chmod 660 /sys/class/rfkill/rfkill1/type
+    chown bluetooth net_bt_admin /sys/class/rfkill/rfkill1/type
+    exec u:r:phhsu_daemon:s0 root -- /system/bin/chown bluetooth:net_bt_admin /proc/bluetooth/sleep/btwrite
+    exec u:r:phhsu_daemon:s0 root -- /system/bin/chmod 660 /proc/bluetooth/sleep/btwrite
+    exec u:r:phhsu_daemon:s0 root -- /system/bin/sh @SCRIPT@ arranque-ok
+    exec_background u:r:phhsu_daemon:s0 root -- /system/bin/sh @SCRIPT@ sim
+
+# Con el telefono apagado, el programa de carga de Motorola lo apaga y entra en
+# ciclo. Se arranca Android con la misma orden que usa ese programa.
+on charger
+    setprop sys.powerctl reboot,charger
+
+on property:sys.usb.configfs=1
+    setprop persist.vendor.sys.modem.diag none

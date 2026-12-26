@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Patched from /vendor/etc/media_codecs_c2.xml for PixelOS 17 GSI on Moto G20 (java).
+     Stock vendor file clamped c2.android.avc.decoder and c2.android.hevc.decoder to
+     1280x1280, which broke playback & thumbnail extraction of 1080x1920 portrait videos
+     (OMX.sprd.h264.decoder only accepts up to 1920x1088). Restores AOSP swcodec 4096x4096.
+-->
+<MediaCodecs>
+    <Decoders>
+        <MediaCodec name="c2.android.avc.decoder" type="video/avc" variant="slow-cpu,!slow-cpu" update="true">
+                <Limit name="size" min="2x2" max="4096x4096" />
+        </MediaCodec>
+
+        <MediaCodec name="c2.android.hevc.decoder" type="video/hevc" variant="slow-cpu,!slow-cpu"  update="true">
+                <Limit name="size" min="2x2" max="4096x4096" />
+        </MediaCodec>
+
+    </Decoders>
+</MediaCodecs>

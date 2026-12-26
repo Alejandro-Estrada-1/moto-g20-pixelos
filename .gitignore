@@ -1,0 +1,47 @@
+# Lista blanca: todo se ignora salvo lo que se permite aqui abajo.
+# Asi no se sube por accidente un respaldo, un registro, una llave o una imagen.
+/*
+!/.gitignore
+!/README.md
+!/LICENSE
+!/CHANGELOG.md
+!/shim/
+!/patches/
+!/kernel/
+!/scripts/
+!/docs/
+!/ota/
+!/.github/
+
+# Aun dentro de esas carpetas, nunca:
+*.img
+*.img.xz
+*.zip
+*.bin
+*.ko
+*.so
+*.o
+*.apk
+*.apex
+*.bundle
+*.pem
+*.key
+*.pk8
+*.x509*
+*.pub
+*adb_keys*
+*PERSONAL*
+*.log
+*.pcap
+*btsnoop*
+*bugreport*
+*logcat*
+*.bak*
+*~
+__pycache__/
+generado.h
+partition_*.xml
+pgpt*
+uboot*
+splloader*
+miscdata*

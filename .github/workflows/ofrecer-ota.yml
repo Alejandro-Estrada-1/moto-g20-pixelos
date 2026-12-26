@@ -1,0 +1,34 @@
+name: Ofrecer OTA
+# Copia el ota.json de una version ya probada a la rama principal. Desde ese momento los
+# telefonos la ven en el actualizador.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version ya probada en el telefono, p. ej. 20270105-r1"
+        required: true
+permissions:
+  contents: write
+jobs:
+  ofrecer:
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      V: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -euo pipefail
+          [[ "$V" =~ ^20[0-9]{6}-r[0-9]+$ ]] || { echo "Version invalida"; exit 1; }
+          gh release download "$V" -p ota.json -D nuevo
+          url="$(jq -r '.variants[0].url' nuevo/ota.json)"; tam="$(jq -r '.variants[0].size' nuevo/ota.json)"
+          real="$(curl -fsIL "$url" | tr -d '\r' | awk 'tolower($1)=="content-length:"{n=$2} END{print n}')"
+          [ "$tam" = "$real" ] || { echo "La descarga no mide lo que dice ota.json: $tam / $real"; exit 1; }
+          mkdir -p ota; cp nuevo/ota.json ota/ota.json
+          nota="$(gh release view "$V" --json body --jq .body | grep -oE 'PixelOS-17[^`]*\.img\.xz' | head -1 || true)"
+          [ -z "$nota" ] || echo "$nota" > ota/ultima-gsi.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ota; git commit -m "Ofrecer OTA $V"; git push
+          gh release edit "$V" --prerelease=false --latest
