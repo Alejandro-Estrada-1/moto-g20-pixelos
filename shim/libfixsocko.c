@@ -1,16 +1,16 @@
-/* Shim de primera etapa para el Moto G20 (java).
+/* First-stage shim for the Moto G20 (java).
  *
- * init_wrap.c lo carga con LD_PRELOAD en el init de fabrica (Android 11). Intercepta
- * el execv() hacia el init de la GSI y, antes de dejarlo seguir:
- *   1. cuenta los arranques de una actualizacion sin confirmar y, si fallan
- *      MAX_INTENTOS seguidos, regresa al sistema anterior;
- *   2. agrega java-g20.rc al final de /system/etc/init/phh-ota.rc (montaje bind).
- * No modifica ninguna particion de sistema. Sin libc: solo llamadas al kernel.
+ * init_wrap.c loads it with LD_PRELOAD into the stock init (Android 11). It intercepts
+ * the execv() into the GSI's init and, before letting it through:
+ *   1. counts the boots of an unconfirmed update and, after MAX_ATTEMPTS failures in
+ *      a row, goes back to the previous system;
+ *   2. appends java-g20.rc to /system/etc/init/phh-ota.rc (bind mount).
+ * It does not modify any system partition. No libc: kernel calls only.
  */
 
-#include "generado.h" /* RC_APPEND, SCRIPT y, si se pidio, ADB_PUBKEY */
+#include "generated.h" /* RC_APPEND, SCRIPT and, if requested, ADB_PUBKEY */
 
-#define MAX_INTENTOS 3
+#define MAX_ATTEMPTS 3
 #define AT_FDCWD (-100)
 #define O_RDONLY 0
 #define O_WRONLY 1
@@ -142,12 +142,12 @@ static long write_all_file(const char *path, const char *data, long len, long mo
     return (written == len) ? 0 : -1;
 }
 
-static void borrar(const char *path) {
+static void remove_file(const char *path) {
     sys3(SYS_unlinkat, AT_FDCWD, (long)path, 0);
 }
 
-/* Devuelve el primer byte del archivo, o 0 si no existe o esta vacio. */
-static char primer_byte(const char *path) {
+/* Returns the first byte of the file, or 0 if it is missing or empty. */
+static char first_byte(const char *path) {
     char c = 0;
     long fd = sys4(SYS_openat, AT_FDCWD, (long)path, O_RDONLY, 0);
     if (fd < 0) return 0;
@@ -156,29 +156,29 @@ static char primer_byte(const char *path) {
     return c;
 }
 
-/* /metadata/phh/img      'a' o 'b': actualizacion que va a arrancar (lo escribe phh-ota)
- * /metadata/phh/ok       ultima que completo el arranque (java-g20.sh)
- * /metadata/phh/intentos arranques seguidos sin completar                              */
-static void vigilar_ota(void) {
-    char img = primer_byte("/metadata/phh/img");
-    char ok = primer_byte("/metadata/phh/ok");
+/* /metadata/phh/img      'a' or 'b': update about to boot (written by phh-ota)
+ * /metadata/phh/ok       last one that finished booting (java-g20.sh)
+ * /metadata/phh/attempts consecutive boots that did not finish                */
+static void watch_ota(void) {
+    char img = first_byte("/metadata/phh/img");
+    char ok = first_byte("/metadata/phh/ok");
     if (img != 'a' && img != 'b') return;
     if (img == ok) return;
 
-    char n = primer_byte("/metadata/phh/intentos");
+    char n = first_byte("/metadata/phh/attempts");
     if (n < '0' || n > '9') n = '0';
-    if (n - '0' >= MAX_INTENTOS) {
+    if (n - '0' >= MAX_ATTEMPTS) {
         if (ok == 'a' || ok == 'b') {
             write_all_file("/metadata/phh/img", &ok, 1, 0600);
         } else {
-            borrar("/metadata/phh/img");
+            remove_file("/metadata/phh/img");
         }
-        borrar("/metadata/phh/intentos");
-        klog_str("<3>java-g20: la actualizacion no arranco; se regresa al sistema anterior\n");
+        remove_file("/metadata/phh/attempts");
+        klog_str("<3>java-g20: the update did not boot; going back to the previous system\n");
     } else {
         n++;
-        write_all_file("/metadata/phh/intentos", &n, 1, 0600);
-        klog_num("<5>java-g20: actualizacion sin confirmar, intento ", n - '0');
+        write_all_file("/metadata/phh/attempts", &n, 1, 0600);
+        klog_num("<5>java-g20: unconfirmed update, attempt ", n - '0');
     }
     sys1(SYS_sync, 0);
 }
@@ -189,7 +189,7 @@ static void patch_phh_rc(void) {
     const char *tmp = "/dev/.phh-ota.rc";
 
     write_all_file("/dev/.java-g20.sh", SCRIPT, (long)(sizeof(SCRIPT) - 1), 0755);
-#ifdef CON_ADB
+#ifdef WITH_ADB
     write_all_file("/dev/.adb_keys", ADB_PUBKEY, (long)(sizeof(ADB_PUBKEY) - 1), 0644);
 #endif
 
@@ -226,7 +226,7 @@ static void patch_phh_rc(void) {
 
 int execv(const char *path, char *const argv[]) {
     if (streq(path, "/system/bin/init") && argv && argv[1] && streq(argv[1], "selinux_setup")) {
-        vigilar_ota();
+        watch_ota();
         patch_phh_rc();
     }
 

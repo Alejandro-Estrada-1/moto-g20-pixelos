@@ -1,19 +1,19 @@
-name: Revisar
+name: Check
 on: [push, pull_request]
 permissions:
   contents: read
 jobs:
-  revisar:
+  check:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update -q && sudo apt-get install -qy shellcheck clang lld llvm
       - run: shellcheck -S warning -e SC1091,SC2034 scripts/*.sh kernel/*.sh
       - run: python3 -m compileall -q patches scripts shim
-      - run: ./scripts/revisar-privacidad.py
-      - name: El shim compila sin depender de nada externo
+      - run: ./scripts/check-privacy.py
+      - name: The shim builds without any external dependency
         run: |
-          python3 shim/generar.py /tmp/generado.h https://example.invalid/ota.json
+          python3 shim/generate.py /tmp/generated.h https://example.invalid/ota.json
           clang --target=aarch64-linux-gnu -fuse-ld=lld -O2 -Wall -Werror -fno-stack-protector -ffreestanding -fno-builtin \
             -nostdlib -fPIC -shared -I/tmp -Wl,--version-script=shim/libfixsocko.map -o /tmp/shim.so shim/libfixsocko.c
           test "$(llvm-nm -u /tmp/shim.so | awk '{print $2}')" = environ

@@ -1,5 +1,5 @@
-# Lista blanca: todo se ignora salvo lo que se permite aqui abajo.
-# Asi no se sube por accidente un respaldo, un registro, una llave o una imagen.
+# Allowlist: everything is ignored except what is allowed below, so a backup, a log,
+# a key or an image is never uploaded by accident.
 /*
 !/.gitignore
 !/README.md
@@ -13,7 +13,7 @@
 !/ota/
 !/.github/
 
-# Aun dentro de esas carpetas, nunca:
+# Even inside those folders, never:
 *.img
 *.img.xz
 *.zip
@@ -39,7 +39,7 @@
 *.bak*
 *~
 __pycache__/
-generado.h
+generated.h
 partition_*.xml
 pgpt*
 uboot*

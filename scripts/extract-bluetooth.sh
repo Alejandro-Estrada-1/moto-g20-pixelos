@@ -1,5 +1,5 @@
 #!/bin/bash
-# sacar-bluetooth.sh system.img salida.so: extrae libbluetooth_jni.so del APEX de Bluetooth.
+# extract-bluetooth.sh system.img output.so: extracts libbluetooth_jni.so from the Bluetooth APEX.
 set -euo pipefail
 T2="$(mktemp -d "${TMPDIR:-/var/tmp}/bt.XXXXXX")"; trap 'rm -rf "$T2"' EXIT
 debugfs -R "dump /system/apex/com.android.bt.apex $T2/a" "$1" 2>/dev/null
@@ -9,4 +9,4 @@ case "$(dd if="$T2/p" bs=1 skip=1024 count=4 status=none | od -An -tx1 | tr -d '
 e2e1f5e0) fsck.erofs --extract="$T2/x" --no-preserve "$T2/p" >/dev/null; cp "$T2/x/lib64/libbluetooth_jni.so" "$2" ;;
 *) debugfs -R "dump /lib64/libbluetooth_jni.so $2" "$T2/p" 2>/dev/null ;;
 esac
-[ -s "$2" ] || { echo "ALTO: no se pudo sacar libbluetooth_jni.so" >&2; exit 1; }
+[ -s "$2" ] || { echo "STOP: could not extract libbluetooth_jni.so" >&2; exit 1; }

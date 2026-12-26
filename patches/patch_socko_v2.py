@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Parchea oreo_ili9882n.ko y sprd_camera.ko dentro de una imagen socko ext4:
+"""Patches oreo_ili9882n.ko and sprd_camera.ko inside an ext4 socko image:
 1. oreo_ili9882n.ko:
-   a) ilitek_spi_probe (.text+0x262bc): fw_open = REQUEST_FIRMWARE (0) en vez de FILP_OPEN (1)
-   b) ili_sleep_handler (.text+0x1560): case TP_RESUME salta a 0x12b4 (no sobreescribe tp_suspend=true)
-   c) ili_sleep_handler (.text+0x1638): default salta a 0x1778 (no sobreescribe tp_suspend=true)
+   a) ilitek_spi_probe (.text+0x262bc): fw_open = REQUEST_FIRMWARE (0) instead of FILP_OPEN (1)
+   b) ili_sleep_handler (.text+0x1560): case TP_RESUME jumps to 0x12b4 (does not overwrite tp_suspend=true)
+   c) ili_sleep_handler (.text+0x1638): default jumps to 0x1778 (does not overwrite tp_suspend=true)
 2. sprd_camera.ko:
-   d) camcore_buffer_path_cfg (.text+0x14420..0x14454): restaura ch->alloc_start = 0 antes de
-      wait_for_completion_interruptible(&ch->alloc_com) para PRE/VID (evita deadlock D-state en stream_off).
+   d) camcore_buffer_path_cfg (.text+0x14420..0x14454): restores ch->alloc_start = 0 before
+      wait_for_completion_interruptible(&ch->alloc_com) for PRE/VID (avoids a D-state deadlock in stream_off).
 """
 import hashlib
 import shutil
@@ -16,8 +16,8 @@ import sys
 def patch_unique(buf, old_bytes, new_bytes, label):
     assert len(old_bytes) == len(new_bytes)
     pos = buf.find(old_bytes)
-    assert pos >= 0, f"Patron no encontrado para {label}"
-    assert buf.find(old_bytes, pos + 1) == -1, f"Multiples coincidencias para {label}"
+    assert pos >= 0, f"Pattern not found for {label}"
+    assert buf.find(old_bytes, pos + 1) == -1, f"Multiple matches for {label}"
     buf[pos:pos + len(new_bytes)] = new_bytes
     print(f"OK {label} @{pos:#x} ({len(new_bytes)} B)")
     return pos
@@ -56,7 +56,7 @@ new_def = struct.pack("<IIIIII", 0x52804142, 0xaa1303e1, 0x2a1403e3, 0x94000000,
 patch_unique(data, old_def, new_def, "oreo_ili9882n: ili_sleep_handler default -> b 0x1778")
 
 # 2. sprd_camera.ko: camcore_buffer_path_cfg (0x1441c..0x1445c)
-#   Clear ch->alloc_start = 0 when PRE/VID consumes alloc_com (restores stock behavior lost in 1a5c835)
+#   Clear ch->alloc_start = 0 when PRE/VID consumes alloc_com (restores stock behavior lost in 3a07c88)
 old_cam = struct.pack(
     "<16I",
     0x52804c08,  # 1441c: mov w8, #0x260

@@ -73,7 +73,7 @@ def main():
         pos = next_pos
 
     assert replaced_init, "Did not find 'init' entry in original ramdisk!"
-    # sin fecha ni nombre, para que el resultado sea identico en cada compilacion
+    # no date or name, so every build gives the same result
     with open(out_gz, "wb") as g, gzip.GzipFile("", "wb", 6, g, mtime=0) as f:
         f.write(out)
     print(f"OK: orig={len(raw)} B -> new={len(out)} B, gz={os.path.getsize(out_gz)} B")

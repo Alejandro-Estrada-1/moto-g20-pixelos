@@ -1,0 +1,34 @@
+name: Offer OTA
+# Copies the ota.json of an already tested release to the main branch. From that moment
+# phones see it in the updater.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version already tested on the phone, e.g. 20270105-r1"
+        required: true
+permissions:
+  contents: write
+jobs:
+  offer:
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      V: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -euo pipefail
+          [[ "$V" =~ ^20[0-9]{6}-r[0-9]+$ ]] || { echo "Invalid version"; exit 1; }
+          gh release download "$V" -p ota.json -D new
+          url="$(jq -r '.variants[0].url' new/ota.json)"; size="$(jq -r '.variants[0].size' new/ota.json)"
+          real="$(curl -fsIL "$url" | tr -d '\r' | awk 'tolower($1)=="content-length:"{n=$2} END{print n}')"
+          [ "$size" = "$real" ] || { echo "The download size does not match ota.json: $size / $real"; exit 1; }
+          mkdir -p ota; cp new/ota.json ota/ota.json
+          gsi="$(gh release view "$V" --json body --jq .body | grep -oE 'PixelOS-17[^`]*\.img\.xz' | head -1 || true)"
+          [ -z "$gsi" ] || echo "$gsi" > ota/latest-gsi.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ota; git commit -m "Offer OTA $V"; git push
+          gh release edit "$V" --prerelease=false --latest
