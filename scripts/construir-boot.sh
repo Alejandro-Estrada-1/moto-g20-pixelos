@@ -14,7 +14,8 @@ python3 "$RAIZ/patches/anonimizar_kernel.py" "$T/Image0" "$T/Image"
 python3 "$RAIZ/shim/generar.py" "$T/generado.h" "$OTA_URL" "$ADB"
 CC=(clang --target=aarch64-linux-gnu -fuse-ld=lld -O2 -Wall -Werror -fno-stack-protector -ffreestanding -fno-builtin -nostdlib)
 "${CC[@]}" -static -o "$T/init_wrap" "$RAIZ/shim/init_wrap.c"
-"${CC[@]}" -fPIC -shared -I"$T" -Wl,--version-script="$RAIZ/shim/libfixsocko.map" -o "$T/shim.so" "$RAIZ/shim/libfixsocko.c"
+# El enlazador guarda el nombre de salida: relativo, para que el resultado sea siempre identico.
+(cd "$T" && "${CC[@]}" -fPIC -shared -I. -Wl,--version-script="$RAIZ/shim/libfixsocko.map" -o shim.so "$RAIZ/shim/libfixsocko.c")
 externos="$(llvm-nm -u "$T/shim.so" | awk '$2 != "environ" {print $2}')"
 [ -z "$externos" ] || no "el shim depende de simbolos externos: $externos"
 python3 "$RAIZ/scripts/repack_ramdisk.py" "$T/b/ramdisk" "$T/init_wrap" "$T/shim.so" "$T/ramdisk"
