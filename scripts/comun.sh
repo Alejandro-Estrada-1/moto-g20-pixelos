@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 # Se incluye desde los demas scripts.
 RAIZ="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 ENTRADA="${ENTRADA:-$RAIZ/entrada}" # firmware, GSI y kernel: ver docs/construir.md
