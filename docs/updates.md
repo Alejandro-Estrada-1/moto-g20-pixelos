@@ -25,6 +25,11 @@ The base system stays intact in `system_b`: that is where the phone returns if s
 
 After 3 attempts it returns to the copy in `ok` or, if there is none, to the base system. An update that has booted correctly once is not counted again.
 
+**Starting an update twice is safe.** On its own, `phh-ota new-slot` deletes the copy it is about to replace even while it is being written, and the Treble app allows starting a second download. The phone then points to an incomplete copy and the first download keeps writing to space that `/data` considers free. `java-g20.rc` overrides both `phh-ota` services: a second start reuses the copy in progress, the running system is never the target, and `img` only changes once a copy is complete.
+
+> [!WARNING]
+> Images up to `20261207-r1` do not have this protection. Tap the update button once and stay on that screen until it finishes.
+
 ## What was tested
 
 In QEMU, with the phone's kernel, ramdisk and partitions (in `vendor`, the key store, gatekeeper and slot control were replaced with software versions, and whatever depends on missing hardware was removed):
@@ -35,6 +40,8 @@ In QEMU, with the phone's kernel, ramdisk and partitions (in `vendor`, the key s
 | What was written matches the original image | Passed, sampled at the start and the end |
 | Boots from the new copy with SELinux Enforcing | Passed, up to starting Zygote |
 | GPU and Bluetooth fixes active inside the new system | Passed |
+| Two installations at the same time leave one complete copy | Passed, sampled at five points |
+| Preparing an update while running from another does not touch the running one | Passed |
 | A confirmed update stays in use and is not counted again | Passed |
 | One that fails to finish booting 3 times returns to the base system on its own | Passed, on the fourth boot |
 | Removing it by hand does not touch the encryption keys | Passed, on a test copy of `metadata` |

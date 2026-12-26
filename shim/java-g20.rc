@@ -3,6 +3,20 @@
 # Base system: the shim appends this text to /system/etc/init/phh-ota.rc.
 # Updates: build-ota.sh stores it inside the image, because init drops the mounts
 # under /system when it switches root (it mistakes them for /sys).
+service phh-ota-make /system/bin/sh @SCRIPT@ new-slot
+    override
+    user root
+    seclabel u:r:phhsu_daemon:s0
+    disabled
+    oneshot
+
+service phh-ota-switch /system/bin/sh @SCRIPT@ switch-slot
+    override
+    user root
+    seclabel u:r:phhsu_daemon:s0
+    disabled
+    oneshot
+
 on post-fs
     mount ext4 /dev/block/by-name/socko${ro.boot.slot_suffix} /mnt/vendor/socko ro noatime nosuid nodev
     mount ext4 /dev/block/by-name/odmko${ro.boot.slot_suffix} /mnt/vendor/odmko ro noatime nosuid nodev
