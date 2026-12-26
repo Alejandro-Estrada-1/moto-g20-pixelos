@@ -14,6 +14,9 @@ done
 ac64d0aef44010d33d731239574dc57b295ede85db18394b1c95354506c55380  fdl2-dl.bin
 bd6b67e852d6072e6fb87040f2ac40216d5b661b7fa661e7024569ecf8ddb3a7  misc-wipe.bin
 S
-git clone -q --depth 1 https://github.com/TomKing062/spreadtrum_flash "$T/s"
+# The exact version that was tested on the phone; later ones changed how partitions are written.
+git init -q "$T/s"
+git -C "$T/s" fetch -q --depth 1 https://github.com/TomKing062/spreadtrum_flash f2fc779210d9e4b5ca1904c79a49cc5e114b58f3
+git -C "$T/s" checkout -q FETCH_HEAD
 make -C "$T/s" >/dev/null || die "could not build spd_dump (libusb-1.0 is required)"
 cp "$T/s/spd_dump" "$B/"; echo "Done: $B"

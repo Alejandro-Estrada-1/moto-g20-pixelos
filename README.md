@@ -78,6 +78,11 @@ You need Linux, a USB cable plugged straight into the computer, more than 50% ba
 1. **Unlock the bootloader.** On this model the Android option is usually greyed out. It was done with [CVE-2022-38694_unlock_bootloader](https://github.com/TomKing062/CVE-2022-38694_unlock_bootloader) (`ums512_Motorola_Moto_G20`). Follow its instructions: it is not included here.
 2. **Check the active slot:** `adb shell getprop ro.boot.slot_suffix`. The scripts use `b`; if yours is `a`, prefix the commands with `SLOT=a`.
 3. **Download the tools:** `./scripts/fetch-tools.sh`
+   Then let your user talk to the phone in BROM mode:
+   ```
+   echo 'SUBSYSTEM=="usb", ATTR{idVendor}=="1782", ATTR{idProduct}=="4d00", MODE="0666"' | sudo tee /etc/udev/rules.d/99-sprd.rules
+   sudo udevadm control --reload
+   ```
 4. **Put your firmware in `input/`** and create `super.img` as described in [docs/building.md](docs/building.md).
 5. **Install:** `./scripts/brom.sh install`. With the phone off and unplugged, hold **Vol+ and Vol− together**, plug in the cable and release when the logo appears.
 6. The first boot takes several minutes.
