@@ -6,9 +6,9 @@ set -euo pipefail
 ocupa zip xz tar sha256sum
 V="${1:?uso: $0 version}"; D="$SALIDA/$V"; N="PixelOS_java-$V"
 falta "$SALIDA/boot.img" "$SALIDA/socko.img" "$SALIDA/ota.json" "$SALIDA/$N-system.img.xz" \
-    "$ENTRADA/kernel-java17-fuente.bundle" "$ENTRADA/modulos-java17-fuente.bundle"
+    "$ENTRADA/kernel-java17-fuente.bundle" "$ENTRADA/modulos-java17-fuente.bundle" "$ENTRADA/modulos-publicos-fuente.tar.xz"
 mkdir -p "$D"
-ln -f "$SALIDA/$N-system.img.xz" "$D/"; cp "$SALIDA"/{boot.img,socko.img,ota.json} "$ENTRADA"/{kernel,modulos}-java17-fuente.bundle "$D/"
+ln -f "$SALIDA/$N-system.img.xz" "$D/"; cp "$SALIDA"/{boot.img,socko.img,ota.json} "$ENTRADA"/{kernel,modulos}-java17-fuente.bundle "$ENTRADA/modulos-publicos-fuente.tar.xz" "$D/"
 
 di "Kernel y modulos compilados"
 python3 "$RAIZ/patches/anonimizar_kernel.py" "$ENTRADA/Image" "$T/Image"

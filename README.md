@@ -67,7 +67,7 @@ Todo está en [Releases](../../releases). Ningún archivo pasa de 2 GiB, así qu
 | `PixelOS_java-<versión>-instalador.zip` | `boot.img`, `socko.img`, scripts y sumas |
 | `PixelOS_java-<versión>-system.img.xz` | el sistema; también es lo que baja el actualizador del teléfono |
 | `boot.img`, `socko.img` | los mismos del zip, sueltos |
-| `kernel-java17-fuente.bundle`, `modulos-java17-fuente.bundle` | código fuente del kernel y de sus módulos |
+| `kernel-java17-fuente.bundle`, `modulos-java17-fuente.bundle`, `modulos-publicos-fuente.tar.xz` | código fuente del kernel y de sus módulos |
 | `modulos-java17.tar.xz`, `Image.xz` | kernel y módulos compilados, para reconstruir |
 | `SHA256SUMS` | sumas de todos los archivos |
 
@@ -156,6 +156,8 @@ Este proyecto une y corrige el trabajo de otras personas. Sin ellas no existirí
 | [playingNothin](https://github.com/playingNothin/motorola_java_kernel_module-sources) | código de los módulos de GPU y táctil, y [árbol del dispositivo](https://github.com/playingNothin/java_motorola_device) que sirvió de referencia |
 | [Motorola](https://github.com/MotorolaMobilityLLC/kernel-sprd) | código del kernel y de los módulos del Moto G20 |
 | [jonashofficial](https://github.com/jonashofficial/android_kernel_motorola_sm6150), [PhoenixKernel](https://github.com/PhoenixKernel/linux) y [OpenELA](https://github.com/openela/kernel-lts) | rama 4.14 actualizada con lo que pide Android 17 |
+| [Xtended-Devices](https://github.com/Xtended-Devices/kernel_xiaomi_ginkgo) | commits del kernel 4.14 que se usaron como base |
+| [Realme](https://github.com/realme-kernel-opensource/realme_C21Y-AndroidR-kernel-source), [Hadenix](https://github.com/Hadenix/android_kernel_realme_ums512) y [Kernel114514](https://github.com/Kernel114514/android_kernel_teclast_sharkl5Pro-modules) | código de equipos con el mismo chip, base de los módulos de cámara, flash, FM y VDSP |
 | [luizpaulo2005](https://github.com/luizpaulo2005/pixelos-hanoip) | el port de PixelOS 17 al Moto G60, referencia para el kernel y modelo para este repositorio |
 
 Si falta alguien en esta lista, abre un issue.

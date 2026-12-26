@@ -1,0 +1,3 @@
+obj-m := ssd20xx_ts.o
+ssd20xx_ts-y := ssl_ssd20xx.o ssd20xx_upgrade.o ssd20xx_mx25v100.o
+ccflags-y += -DDEBUG

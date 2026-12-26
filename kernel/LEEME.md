@@ -23,12 +23,16 @@ git checkout java-17
 cd .. && git clone modulos-java17-fuente.bundle modulos
 ```
 
-El paquete `modulos` trae los que hubo que modificar. El resto se compiló sin cambios desde repositorios públicos:
+El paquete `modulos` trae los de cámara, flash, FM, VDSP y sensores, adaptados a partir de código de Motorola, Realme y Teclast. Los demás:
 
 | Módulos | Código |
 |---|---|
 | `mali_gondul`, `oreo_ili9882n`, `focaltech_touch`, `NVT_Touch` | [playingNothin/motorola_java_kernel_module-sources](https://github.com/playingNothin/motorola_java_kernel_module-sources), commit `2ad5f53f` |
-| `fpc_fp`, `chipone_fp`, `ssd20xx_ts` | código publicado por [Motorola](https://github.com/MotorolaMobilityLLC) para sus equipos Unisoc |
+| `fpc_fp` | [`modulos/fpc_fp`](modulos/fpc_fp), escrito para este proyecto a partir del binario de fábrica |
+| `chipone_fp` | [`modulos/chipone_fp`](modulos/chipone_fp), basado en el código de [Motorola](https://github.com/MotorolaMobilityLLC) |
+| `ssd20xx_ts` | [`modulos/ssd20xx_ts`](modulos/ssd20xx_ts), basado en el del [Realme C21Y](https://github.com/realme-kernel-opensource/realme_C21Y-AndroidR-kernel-source) |
+
+Los de la primera fila también están en Releases, en `modulos-publicos-fuente.tar.xz`.
 
 Se compilan igual: `make -C kernel O=salida M=<carpeta del módulo> ... modules`, con las mismas variables que usa `compilar-modulos.sh`.
 
