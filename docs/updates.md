@@ -48,8 +48,16 @@ In QEMU, with the phone's kernel, ramdisk and partitions (in `vendor`, the key s
 
 The emulator has no display, so Android does not reach the home screen there. The boot confirmation was triggered by hand.
 
+On the phone, updating from the base system to `20261207-r2`:
+
+| Test | Result |
+|---|---|
+| The app finds the update, downloads it and writes the whole image | Passed, 7 minutes over Wi-Fi |
+| Boots to the home screen from the new copy and confirms itself | Passed |
+| Apps and data are still there, and every fix is active | Passed |
+
 > [!NOTE]
-> **Still to be tested on the phone:** the download from the app, the home screen loading from the new copy, and how long it takes.
+> **Still to be tested on the phone:** the automatic rollback, starting an update twice with the fix installed, and updating from one copy to the next.
 
 ## Publishing an update
 

@@ -39,7 +39,7 @@ Everything marked "Works" was tested on the real phone on 25 and 26 December 202
 | microSD | Works | 16 GB, reading at about 50 MB/s |
 | Charging while turned off | Works | the phone turns itself on, see below |
 | Standby battery | Works | from 90% to 80% in about 8 h with battery saver |
-| Updating from the phone without erasing data | In testing | emulator only, see [Updates](#updates) |
+| Updating from the phone without erasing data | Works | see [Updates](#updates) |
 
 > [!NOTE]
 > **Not tested:** wired headphones, calls over Bluetooth, second SIM, FM radio, banking or DRM apps, USB or Bluetooth tethering.
@@ -107,6 +107,7 @@ You need Linux, a USB cable plugged straight into the computer, more than 50% ba
 
 Settings → **TrebleDroid Settings** → **Updater**. That option shows up on its own with this project's `boot.img`. The phone downloads the new system, stores it in `/data` and boots from there on the next restart. It does not erase data or need a computer, and it takes up 4 GB.
 
+- **While it installs**, tap the update button once and stay on that screen, about 10 minutes. If you leave it, the app may close at the end.
 - **If the update does not boot**, the phone returns to the previous system on its own the fourth time it is turned on. If it freezes, hold the power button to turn it off, then turn it on again.
 - **To remove it by hand:** use the Updater menu, or `./scripts/brom.sh rollback-ota` if the phone does not start.
 

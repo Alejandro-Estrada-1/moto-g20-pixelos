@@ -1,5 +1,13 @@
 # Changelog
 
+## 20261207-r2
+
+Same GSI and security patch as `r1`. First version installed from the phone's own updater.
+
+- Starting an update twice no longer damages the copy being installed. The fix is in `boot.img` and inside the system image.
+- `brom.sh` and `fetch-tools.sh` now include a file that `spd_dump` needs; flashing failed without it.
+- `socko.img` has not changed.
+
 ## 20261207-r1
 
 First public release. PixelOS 17.0 GSI from 2026-12-07, security patch 2026-11-01.
