@@ -9,7 +9,10 @@ set -euo pipefail
 . "$(dirname "$0")/common.sh"
 H="$ROOT/tools"; SLOT="${SLOT:-b}"; IMG="${IMG:-$OUTPUT}"; LOG="$OUTPUT/brom.log"
 [[ "$SLOT" = a || "$SLOT" = b ]] || die "SLOT must be a or b"
-[ -x "$H/spd_dump" ] || die "run scripts/fetch-tools.sh first"
+for f in spd_dump custom_exec_no_verify_3ee8.bin fdl1-dl.bin fdl2-dl.bin misc-wipe.bin; do
+    [ -f "$H/$f" ] || die "missing tools/$f: run scripts/fetch-tools.sh first"
+done
+cp "$H/custom_exec_no_verify_3ee8.bin" "$T/" # spd_dump looks for it in the current folder
 exec 9>"${XDG_RUNTIME_DIR:-/tmp}/java-g20-brom.lock"; flock -n 9 || die "another BROM session is already open"
 
 verify() { (cd "$IMG" && grep -E " [ *]?$1\$" SHA256SUMS | sha256sum --quiet -c -) || die "$1 does not match SHA256SUMS"; }
@@ -22,7 +25,12 @@ session() { # opens a BROM session and runs the given spd_dump commands
                 echo "BROM detected."
                 (cd "$T" && "$H/spd_dump" --wait 15 --verbose 0 exec_addr 0x3ee8 fdl "$H/fdl1-dl.bin" 0x5500 \
                     fdl "$H/fdl2-dl.bin" 0x9efffe00 exec "$@") > "$LOG" 2>&1 || true
-                return 0
+                grep -qE "EXEC FDL2|Write Part|Read Part" "$LOG" && return 0
+                # The loader never started, so nothing was written. BROM keeps the failed session until a real restart.
+                echo "The phone did not accept the loader; nothing was written. Unplug it, hold Power and Vol+ until it"
+                echo "restarts, let Android boot, turn it off and enter BROM mode again. Still waiting..."
+                while [ -e "$d" ]; do sleep 0.5; done
+                break
             fi
         done
         sleep 0.1

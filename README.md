@@ -93,8 +93,11 @@ You need Linux, a USB cable plugged straight into the computer, more than 50% ba
 > [!WARNING]
 > Do not flash from `fastbootd` if you want to keep your data: all 4 attempts ended in `init_user0_failed`. Data was always kept when flashing in BROM mode.
 
+> [!TIP]
+> If a battery symbol or 0% shows up, the phone did not enter BROM mode: unplug it and try again, holding both buttons firmly for a few seconds before and after plugging it in. After a failed session, let Android boot completely before the next attempt, or the phone will stay in the old session.
+
 > [!NOTE]
-> The steps were tested separately. The full `install` script has not been run from start to finish on a phone yet.
+> `brom.sh patches` was tested on the phone. The full `install` command has not been run from start to finish yet.
 
 ### Updating only the fixes
 
