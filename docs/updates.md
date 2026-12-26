@@ -53,7 +53,7 @@ The emulator has no display, so Android does not reach the home screen there. Th
 
 ## Publishing an update
 
-`.github/workflows/watch-gsi.yml` checks every day whether Doze-off has published a GSI. If so, it runs `build-ota.sh`, leaves a prerelease and opens an issue. Phones do not see it yet.
+`.github/workflows/watch-gsi.yml` checks every day whether Doze-off has published a GSI. If so, it runs `build-ota.sh`, leaves a prerelease and opens an issue. Phones do not see it yet. To rebuild the same GSI with newer fixes, run it by hand with a `revision`.
 
 Once tested, it is offered to everyone with the **Offer OTA** workflow (`offer-ota.yml`), which copies its `ota.json` to `ota/`.
 

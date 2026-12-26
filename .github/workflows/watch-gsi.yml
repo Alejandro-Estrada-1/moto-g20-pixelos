@@ -5,6 +5,10 @@ on:
   schedule:
     - cron: "17 13 * * *"
   workflow_dispatch:
+    inputs:
+      revision:
+        description: "Rebuild the latest GSI as this revision (2 or higher). Empty: only look for a new one"
+        required: false
 permissions:
   contents: write
   issues: write
@@ -20,6 +24,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Look for a new GSI
         id: s
+        env:
+          REVISION: ${{ inputs.revision }}
         run: |
           set -euo pipefail
           gh api repos/Doze-off/PixelOS_GSI_treble/releases --jq '
@@ -28,10 +34,11 @@ jobs:
             | sort_by(.f) | last // empty | [.n, .u, .d] | @tsv' > gsi.tsv
           [ -s gsi.tsv ] || { echo "No Android 17 GSI found"; exit 0; }
           IFS=$'\t' read -r name url sum < gsi.tsv
-          if [ "$name" = "$(cat ota/latest-gsi.txt)" ]; then echo "Nothing new: $name"; exit 0; fi
+          [[ "$REVISION" =~ ^([2-9]|[1-9][0-9])?$ ]] || { echo "Invalid revision"; exit 1; }
+          if [ -z "$REVISION" ] && [ "$name" = "$(cat ota/latest-gsi.txt)" ]; then echo "Nothing new: $name"; exit 0; fi
           date="$(grep -oE '20[0-9]{6}' <<< "$name" | tail -1)"
           [ -n "$date" ] || { echo "No date in the name: $name"; exit 1; }
-          v="$date-r1"
+          v="$date-r${REVISION:-1}"
           if gh release view "$v" >/dev/null 2>&1; then echo "$v already exists and is waiting to be tested"; exit 0; fi
           { echo "v=$v"; echo "name=$name"; echo "url=$url"; echo "sum=${sum#sha256:}"; } >> "$GITHUB_OUTPUT"
       - name: Prepare
@@ -46,13 +53,15 @@ jobs:
           sudo apt-get update -q && sudo apt-get install -qy android-sdk-libsparse-utils erofs-utils e2fsprogs xz-utils
           curl -fL --retry 3 -o /tmp/gsi.img.xz "$URL"
           [ -z "$SUM" ] || echo "$SUM  /tmp/gsi.img.xz" | sha256sum -c -
-          ./scripts/build-ota.sh /tmp/gsi.img.xz "$V" "https://github.com/$GH_REPO/releases/download/$V"
+          # A higher revision gets a later date, so that phones on the previous one see it.
+          REV="${V##*-r}" ./scripts/build-ota.sh /tmp/gsi.img.xz "$V" "https://github.com/$GH_REPO/releases/download/$V"
           cd output && sha256sum ./*.img.xz ota.json | sed 's# \./# #' > SHA256SUMS
       - name: Publish as a prerelease and notify
         if: steps.s.outputs.v
         env:
           V: ${{ steps.s.outputs.v }}
           NAME: ${{ steps.s.outputs.name }}
+          REVISION: ${{ inputs.revision }}
         run: |
           set -euo pipefail
           spl="$(jq -r .security_patch output/ota.json)"
@@ -60,4 +69,5 @@ jobs:
           gh release create "$V" --prerelease --title "PixelOS 17 for Moto G20, $V (untested)" --notes-file notes.md \
             output/*.img.xz output/ota.json output/SHA256SUMS
           printf 'There is a new GSI: `%s`, patch **%s**.\n\nIt is ready in release `%s`. After testing it, run the **Offer OTA** workflow with that version.\n' "$NAME" "$spl" "$V" > issue.md
+          [ -z "$REVISION" ] || exit 0 # started by hand: no need to notify
           gh issue create --title "Update ready to test: $V ($spl patch)" --body-file issue.md
