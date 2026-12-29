@@ -47,15 +47,20 @@ They all build the same way: `make -C kernel O=out M=<module folder> ... modules
 ## Building
 
 ```
-export CLANG=/path/to/clang-r383902b GCC=/path/to/aarch64-linux-android-4.9
+export CLANG=/path/to/clang-r383902 GCC=/path/to/aarch64-linux-android-4.9
 ./build-kernel.sh  kernel out
 ./build-modules.sh kernel out modules
 ```
 
-> [!WARNING]
-> These scripts are a portable version of the ones that were used. They have not been run again since they were adapted.
+The compilers are Google's prebuilts, `android11-release` branch: [clang-r383902](https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86/+/refs/heads/android11-release/clang-r383902) and [GCC 4.9](https://android.googlesource.com/platform/prebuilts/gcc/linux-x86/aarch64/aarch64-linux-android-4.9/+/refs/heads/android11-release).
 
-The released `Image` has the eMMC fix applied as a binary patch. The kernel repository has the same fix in C; compiling that file gives the same checks, but the whole kernel has not been rebuilt from it yet. Do not run `patch_emmc_kernel.py` on a kernel built from there.
+> [!NOTE]
+> On 2026-12-28 everything was rebuilt from the published source with these compilers. The kernel has the same code as the released one except for the eMMC fix, which is now in C. The 24 modules also match, except for the touch and camera fixes. In an emulator the kernel passes the same 83 checks as the released one and loads the same 23 of 24 modules (`stmvl53l0` needs its hardware). The rebuilt files have not been tested on the phone.
+
+> [!TIP]
+> OpenSSL 4 no longer has the ENGINE API, so `scripts/extract-cert.c` does not build with it. Remove the `openssl/engine.h` include and change `#ifdef OPENSSL_IS_BORINGSSL` to `#if 1`; this kernel does not use that part.
+
+The released `Image` has the eMMC fix applied as a binary patch. The kernel repository has the same fix in C. Do not run `patch_emmc_kernel.py` on a kernel built from there.
 
 The released `sprd_camera.ko` and `oreo_ili9882n.ko` also have their fixes applied as binary patches ([`patch_socko_v2.py`](../patches/patch_socko_v2.py)). The same fixes in C are in [`patches/`](patches). Apply them before building:
 
@@ -66,6 +71,6 @@ patch -d playingNothin-2ad5f53f -p1 < moto-g20-pixelos/kernel/patches/oreo_ili98
 ```
 
 > [!NOTE]
-> Both modules compile with these patches (checked with a newer clang than the release) and only the intended functions change, but modules built this way have not been tested on the phone. `patch_socko_v2.py` looks for the exact bytes of the released modules, so `build-socko.sh` stops if you give it rebuilt ones: remove that step in that case.
+> `patch_socko_v2.py` looks for the exact bytes of the released modules, so `build-socko.sh` stops if you give it rebuilt ones: remove that step in that case.
 
 The published `Image` has the name of the build computer replaced ([`anonymize_kernel.py`](../patches/anonymize_kernel.py)).

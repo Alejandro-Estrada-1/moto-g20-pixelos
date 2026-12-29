@@ -18,6 +18,8 @@ one() {
     make -C "$KS" O="$KO" M="$W/$d" ARCH=arm64 CC=clang LD=ld.lld HOSTCC=gcc CLANG_TRIPLE=aarch64-linux-gnu- \
         CROSS_COMPILE=aarch64-linux-android- LOCALVERSION=-java17 KBUILD_EXTRA_SYMBOLS="$x" modules
 }
+# Some Kbuild files pick up every *.c, so leftovers from an earlier run would be linked twice.
+find "$W" \( -name "*.mod.c" -o -name "*.mod.o" \) -delete
 # Order matters: the camera uses symbols from the flash and sensor modules.
 for m in sprd_flash_drv sprd_sensor mmdvfs sprd_cpp sprd_vdsp sprd_fm tcs3430 stmvl53l0 microarray_fp \
     synaptics_dsx_td4310 flash_ic_ocp8137 flash_ic_sc2703 flash_ic_aw3641 sprd_camera sprd_fd; do one "$m"; done
