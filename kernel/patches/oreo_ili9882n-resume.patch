@@ -1,0 +1,44 @@
+oreo_ili9882n: fix touch after the screen turns off
+
+- On resume, do not set tp_suspend again: ili_resume_by_ddi() has just
+  cleared it. An unknown mode does not set it either.
+- Load the firmware with request_firmware() instead of opening a file path.
+
+Same changes as the touch part of patches/patch_socko_v2.py.
+Apply with -p1 inside the playingNothin-2ad5f53f folder.
+
+--- a/tested_and_worked/oreo_ili9882n/ili9882.c
++++ b/tested_and_worked/oreo_ili9882n/ili9882.c
+@@ -612,16 +612,18 @@
+ 	case TP_RESUME:
+ 		ili_resume_by_ddi();
+ 		ili_irq_enable();
+-		ret = 0;
+-		break;
++		/* ili_resume_by_ddi() cleared tp_suspend: do not set it again */
++		goto out_unlock;
+ 	default:
+ 		ILI_ERR("Unknown sleep mode, %d\n", mode);
+ 		ret = -EINVAL;
+-		break;
++		goto out_release;
+ 	}
+ out_suspend:
+ 	ilits->tp_suspend = true;
++out_release:
+ 	ili_touch_release_all_point();
++out_unlock:
+ 	atomic_set(&ilits->tp_sleep, END);
+ 	mutex_unlock(&ilits->touch_mutex);
+ 	return ret;
+--- a/tested_and_worked/oreo_ili9882n/ili9882_spi.c
++++ b/tested_and_worked/oreo_ili9882n/ili9882_spi.c
+@@ -673,7 +673,7 @@
+ 	else
+ 		ilits->reset = TP_HW_RST_ONLY;
+ 	ilits->rst_edge_delay = 10;
+-	ilits->fw_open = FILP_OPEN;
++	ilits->fw_open = REQUEST_FIRMWARE;
+ 	ilits->fw_upgrade_mode = UPGRADE_IRAM;
+ 	ilits->mp_move_code = ili_move_mp_code_iram;
+ 	ilits->gesture_move_code = ili_move_gesture_code_iram;

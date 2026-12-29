@@ -10,6 +10,7 @@
 | `build-modules.sh` | builds the external modules |
 | `load-order.txt` | modules that go into `socko` |
 | `modules/` | source of three modules that are not in the bundle |
+| `patches/` | touch and camera fixes for the module source |
 
 ## Getting the source
 
@@ -56,6 +57,15 @@ export CLANG=/path/to/clang-r383902b GCC=/path/to/aarch64-linux-android-4.9
 
 The released `Image` has the eMMC fix applied as a binary patch. The kernel repository has the same fix in C; compiling that file gives the same checks, but the whole kernel has not been rebuilt from it yet. Do not run `patch_emmc_kernel.py` on a kernel built from there.
 
-The touch and camera fixes are still only binary patches on the built modules ([`patch_socko_v2.py`](../patches/patch_socko_v2.py)) and are not in the module source yet.
+The released `sprd_camera.ko` and `oreo_ili9882n.ko` also have their fixes applied as binary patches ([`patch_socko_v2.py`](../patches/patch_socko_v2.py)). The same fixes in C are in [`patches/`](patches). Apply them before building:
+
+```
+patch -d modules -p1 < moto-g20-pixelos/kernel/patches/sprd_camera-alloc-start.patch
+tar -xJf public-modules-source.tar.xz
+patch -d playingNothin-2ad5f53f -p1 < moto-g20-pixelos/kernel/patches/oreo_ili9882n-resume.patch
+```
+
+> [!NOTE]
+> Both modules compile with these patches (checked with a newer clang than the release) and only the intended functions change, but modules built this way have not been tested on the phone. `patch_socko_v2.py` looks for the exact bytes of the released modules, so `build-socko.sh` stops if you give it rebuilt ones: remove that step in that case.
 
 The published `Image` has the name of the build computer replaced ([`anonymize_kernel.py`](../patches/anonymize_kernel.py)).

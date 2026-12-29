@@ -125,8 +125,8 @@ How it works and what was checked: [docs/updates.md](docs/updates.md).
 |---|---|---|
 | Would not boot, kept restarting | the eMMC driver mistook "busy" for "ready" and ignored one type of error | [`patch_emmc_kernel.py`](patches/patch_emmc_kernel.py) |
 | No modules: no display, camera or fingerprint reader | the GSI does not mount the `socko` partition | [`java-g20.rc`](shim/java-g20.rc) |
-| Touch died when the screen turned off | the module did not wake up again and looked for its firmware the wrong way | [`patch_socko_v2.py`](patches/patch_socko_v2.py) |
-| The camera froze when closed | the module waited for a buffer that had already been used | [`patch_socko_v2.py`](patches/patch_socko_v2.py) |
+| Touch died when the screen turned off | the module did not wake up again and looked for its firmware the wrong way | [`patch_socko_v2.py`](patches/patch_socko_v2.py), [source](kernel/patches/oreo_ili9882n-resume.patch) |
+| The camera froze when closed | the module waited for a buffer that had already been used | [`patch_socko_v2.py`](patches/patch_socko_v2.py), [source](kernel/patches/sprd_camera-alloc-start.patch) |
 | Wi-Fi would not turn on | the driver is built into the kernel, but the vendor insists on loading it as a module | [`sprdwl_ng_stub.c`](patches/sprdwl_ng_stub.c) |
 | Pink and green colours in camera and video | the GPU did not recognise the colour space | [`patch_mali_yuv.py`](patches/patch_mali_yuv.py) |
 | Vertical videos would not play | the decoder was limited to 1280×1280 | [`media_codecs_c2.xml`](patches/media_codecs_c2.xml) |

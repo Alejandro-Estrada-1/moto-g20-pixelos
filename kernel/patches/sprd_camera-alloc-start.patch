@@ -1,0 +1,22 @@
+camera: clear alloc_start before waiting for the buffers
+
+camcore_buffer_path_cfg() consumes alloc_com for the preview and video
+channels but left alloc_start set. Closing the camera then waited forever
+for a completion that had already been used.
+
+Same change as the camera part of patches/patch_socko_v2.py.
+Apply with -p1 inside the modules repository.
+
+diff --git a/camera/core/isp2.6/src/cam_core.c b/camera/core/isp2.6/src/cam_core.c
+index ba13b19..163fc7e 100644
+--- a/camera/core/isp2.6/src/cam_core.c
++++ b/camera/core/isp2.6/src/cam_core.c
+@@ -1178,6 +1178,8 @@ static int camcore_buffer_path_cfg(struct camera_module *module,
+ 		return 0;
+ 
+ 	if (index == CAM_CH_PRE || index == CAM_CH_VID) {
++		/* alloc_com is consumed here: stream_off must not wait for it again */
++		ch->alloc_start = 0;
+ 		ret = wait_for_completion_interruptible(&ch->alloc_com);
+ 		if (ret != 0) {
+ 			pr_err("fail to config channel/path param work %d\n", ret);
