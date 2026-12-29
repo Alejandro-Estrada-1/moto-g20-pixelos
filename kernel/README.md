@@ -13,7 +13,14 @@
 
 ## Getting the source
 
-Releases has two git bundles. The kernel one only carries this project's own commits and needs two public ones:
+**The full kernel source is in [android_kernel_motorola_java](https://github.com/Alejandro-Estrada-1/android_kernel_motorola_java).** The modules are in Releases:
+
+```
+git clone --depth=1 -b java-17 https://github.com/Alejandro-Estrada-1/android_kernel_motorola_java kernel
+git clone -b main modules-java17-source.bundle modules
+```
+
+`kernel-java17-source.bundle`, also in Releases, only carries this project's own commits with their original history. To use it, first fetch the two public commits it is based on:
 
 ```
 git init kernel && cd kernel
@@ -21,7 +28,6 @@ git fetch --depth=1 https://github.com/jonashofficial/android_kernel_motorola_sm
 git fetch --depth=1 https://github.com/Xtended-Devices/kernel_xiaomi_ginkgo 57e7c47daa1cae8cb8c1450ad359027bac68fb9b
 git fetch ../kernel-java17-source.bundle java-17:java-17
 git checkout java-17
-cd .. && git clone -b main modules-java17-source.bundle modules
 ```
 
 The `modules` bundle has the camera, flash, FM, VDSP and sensor modules, adapted from Motorola, Realme and Teclast code. The others:
@@ -48,6 +54,8 @@ export CLANG=/path/to/clang-r383902b GCC=/path/to/aarch64-linux-android-4.9
 > [!WARNING]
 > These scripts are a portable version of the ones that were used. They have not been run again since they were adapted.
 
-The eMMC, touch and camera fixes were applied as binary patches on top of the built files and are not in the source yet. The patches describe the exact change.
+The released `Image` has the eMMC fix applied as a binary patch. The kernel repository has the same fix in C; compiling that file gives the same checks, but the whole kernel has not been rebuilt from it yet. Do not run `patch_emmc_kernel.py` on a kernel built from there.
+
+The touch and camera fixes are still only binary patches on the built modules ([`patch_socko_v2.py`](../patches/patch_socko_v2.py)) and are not in the module source yet.
 
 The published `Image` has the name of the build computer replaced ([`anonymize_kernel.py`](../patches/anonymize_kernel.py)).

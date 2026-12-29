@@ -8,7 +8,7 @@ It is a generic system image (GSI) plus two pieces of our own: a 4.14 kernel mad
 |---|---|
 | **Device** | Motorola Moto G20 (`java`), XT2128-1 |
 | **Android** | 17 (security patch 2026-11-01) |
-| **Kernel** | Linux 4.14.357-openela-java17 |
+| **Kernel** | Linux 4.14.357-openela-java17 ([full source](https://github.com/Alejandro-Estrada-1/android_kernel_motorola_java)) |
 | **System** | [PixelOS 17.0 GSI by Doze-off](https://github.com/Doze-off/PixelOS_GSI_treble), 2026-12-07 |
 | **Required firmware** | Motorola Android 11 `RTAS31.68-66-3` (vendor, modem and bootloader) |
 | **SELinux** | Enforcing |
@@ -64,7 +64,8 @@ Everything is in [Releases](../../releases). No file is larger than 2 GiB, so So
 | `PixelOS_java-<version>-installer.zip` | `boot.img`, `socko.img`, scripts and checksums |
 | `PixelOS_java-<version>-system.img.xz` | the system; also what the phone's updater downloads |
 | `boot.img`, `socko.img` | the same ones from the zip, on their own |
-| `kernel-java17-source.bundle`, `modules-java17-source.bundle`, `public-modules-source.tar.xz` | source code of the kernel and its modules |
+| `modules-java17-source.bundle`, `public-modules-source.tar.xz` | source code of the modules; the kernel is in [its own repository](https://github.com/Alejandro-Estrada-1/android_kernel_motorola_java) |
+| `kernel-java17-source.bundle` | only this project's kernel commits, not the full source |
 | `modules-java17.tar.xz`, `Image.xz` | built kernel and modules, for rebuilding |
 | `SHA256SUMS` | checksums of every file |
 
